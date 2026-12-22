@@ -1,0 +1,5 @@
+package-lock.json
+
+# Prettier legge solo il .gitignore di questa cartella, non quello principale
+dist/
+.astro/
