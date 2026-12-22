@@ -20,3 +20,16 @@ npm run dev
 ```
 
 Il sito è su <http://localhost:4321>.
+
+## Controlli
+
+Da `frontend/`:
+
+| Comando                | Cosa controlla                              |
+| ---------------------- | ------------------------------------------- |
+| `npm run format:check` | Formattazione. `npm run format` la corregge |
+| `npm run lint`         | Errori e cattive abitudini nel codice       |
+| `npm run check`        | Tipi TypeScript, anche nei file `.astro`    |
+| `npm run build`        | Che il sito si generi senza errori          |
+
+GitHub li esegue tutti a ogni pull request.
