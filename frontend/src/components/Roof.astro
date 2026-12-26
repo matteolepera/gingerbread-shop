@@ -1,0 +1,22 @@
+---
+import tettoComputer from '../assets/casa/tetto-computer.webp';
+import tettoTelefono from '../assets/casa/tetto-telefono.webp';
+---
+
+{/* Il tetto innevato: il telefono scarica solo la sua versione, più leggera */}
+<picture>
+  <source
+    media="(min-width: 768px)"
+    srcset={tettoComputer.src}
+    width={tettoComputer.width}
+    height={tettoComputer.height}
+  />
+  <img
+    src={tettoTelefono.src}
+    width={tettoTelefono.width}
+    height={tettoTelefono.height}
+    alt=""
+    fetchpriority="high"
+    class="relative h-auto w-full"
+  />
+</picture>
