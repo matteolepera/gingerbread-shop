@@ -1,0 +1,43 @@
+---
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+
+import finestra from '../assets/casa/finestra.webp';
+
+interface Props {
+  name: string;
+  image: ImageMetadata;
+  alt: string;
+  /** Per le finestre visibili subito: la foto non aspetta lo scorrimento */
+  eager?: boolean;
+}
+
+const { name, image, alt, eager = false } = Astro.props;
+---
+
+{/* Una finestra della casa: la foto sta dietro la cornice di ghiaccia */}
+<article class="flex flex-col items-center">
+  <div class="relative aspect-4/5 w-full">
+    <div class="absolute inset-x-[17%] top-[14%] bottom-[13%] flex items-center justify-center overflow-hidden rounded-t-full bg-radial-[at_50%_35%] from-[#fff0cf] to-[#e0a552]">
+      <Image
+        src={image}
+        alt={alt}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding={eager ? 'sync' : 'async'}
+        widths={[160, 320, 520]}
+        sizes="(min-width: 768px) 230px, 32vw"
+        class="w-[92%]"
+      />
+    </div>
+    <img
+      src={finestra.src}
+      width={finestra.width}
+      height={finestra.height}
+      alt=""
+      class="absolute inset-0 size-full"
+    />
+  </div>
+  <h3 class="text-shadow-biscotto px-1 text-center text-lg leading-tight sm:text-2xl">
+    {name}
+  </h3>
+</article>

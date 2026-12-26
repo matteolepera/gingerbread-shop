@@ -1,0 +1,19 @@
+---
+import terra from '../assets/casa/terra.webp';
+---
+
+<footer class="bg-neve text-cacao relative">
+  {/* La neve ai piedi della casa */}
+  <img
+    src={terra.src}
+    width={terra.width}
+    height={terra.height}
+    alt=""
+    loading="lazy"
+    class="pointer-events-none absolute inset-x-0 bottom-full -mb-10 h-24 w-full mask-b-from-75% object-cover object-top md:-mb-14 md:h-40"
+  />
+  <div class="relative mx-auto max-w-6xl px-5 pt-10 pb-40 md:pb-12">
+    <p class="font-display text-2xl">Gingershop</p>
+    <p class="mt-1">Nessun Zenzy è stato maltrattato.</p>
+  </div>
+</footer>

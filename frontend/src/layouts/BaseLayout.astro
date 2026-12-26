@@ -1,0 +1,43 @@
+---
+import { Font } from 'astro:assets';
+
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import '../styles/global.css';
+
+interface Props {
+  /** Titolo della pagina, senza il nome dello shop */
+  title: string;
+  /** Il testo che Google può mostrare sotto il titolo */
+  description: string;
+}
+
+const { title, description } = Astro.props;
+---
+
+<!doctype html>
+<html lang="it">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, viewport-fit=cover" />
+    <title>{title} | Gingershop</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="icon" href="/favicon.png" type="image/png" sizes="96x96" />
+    <Font cssVariable="--font-young-serif" preload />
+    <Font cssVariable="--font-figtree" preload />
+  </head>
+  <body class="flex min-h-dvh flex-col">
+    <a
+      href="#contenuto"
+      class="bg-ciliegia text-glassa sr-only z-30 focus:not-sr-only focus:absolute focus:top-3 focus:left-3 focus:px-4 focus:py-2 focus-visible:outline-glassa"
+    >
+      Vai al contenuto
+    </a>
+    <Header />
+    <main id="contenuto" class="grow">
+      <slot />
+    </main>
+    <Footer />
+  </body>
+</html>

@@ -1,16 +1,166 @@
 ---
+import casettaDaMontare from '../assets/biscotti/casetta-da-montare.webp';
+import fiocchi from '../assets/biscotti/fiocchi-di-neve-vegani.webp';
+import ominoClassico from '../assets/biscotti/omino-classico.webp';
+import ominoGlassato from '../assets/biscotti/omino-glassato.webp';
+import renne from '../assets/biscotti/renne-alle-nocciole.webp';
+import stelle from '../assets/biscotti/stelle-all-arancia.webp';
+import porta from '../assets/casa/porta.webp';
+import ProductWindow from '../components/ProductWindow.astro';
+import Roof from '../components/Roof.astro';
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+// Provvisorio: dalla tappa 4 nomi e foto arrivano dall'API di Laravel
+const cookies = [
+  {
+    name: 'Omino glassato',
+    image: ominoGlassato,
+    alt: 'Omino di pan di zenzero con ghiaccia bianca e sciarpa rossa',
+  },
+  {
+    name: "Stelle all'arancia",
+    image: stelle,
+    alt: "Stella di pan di zenzero con scorze d'arancia candita",
+  },
+  {
+    name: 'Fiocchi di neve vegani',
+    image: fiocchi,
+    alt: 'Fiocco di neve di pan di zenzero decorato con ghiaccia',
+  },
+  {
+    name: 'Omino classico',
+    image: ominoClassico,
+    alt: 'Omino di pan di zenzero semplice',
+  },
+  {
+    name: 'Renne alle nocciole',
+    image: renne,
+    alt: 'Renna di pan di zenzero con corna al cioccolato',
+  },
+  {
+    name: 'Casetta da montare',
+    image: casettaDaMontare,
+    alt: 'Casetta di pan di zenzero con il tetto glassato',
+  },
+];
 ---
 
-<html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="icon" href="/favicon.ico" />
-    <meta name="viewport" content="width=device-width" />
-    <meta name="generator" content={Astro.generator} />
-    <title>Astro</title>
-  </head>
-  <body>
-    <h1>Astro</h1>
-  </body>
-</html>
+<BaseLayout
+  title="Biscotti natalizi di pan di zenzero"
+  description="Omini, stelle, renne e fiocchi di neve di pan di zenzero, speziati e decorati a mano con la ghiaccia. Scopri i biscotti natalizi di Gingershop."
+>
+  <section class="relative z-10 mx-auto flex max-w-4xl flex-col items-center px-5 pt-6 pb-2 text-center md:pt-16 md:pb-0">
+    <h1 class="text-[clamp(2.35rem,1.5rem+3.6vw,4.75rem)] leading-[1.08] text-balance">
+      Biscotti natalizi di pan di zenzero
+    </h1>
+    <p class="mt-4 max-w-md text-lg leading-snug text-balance md:text-xl">
+      Speziati, croccanti e decorati con la ghiaccia.
+    </p>
+    <a href="#biscotti" class="btn mt-6">
+      Scegli i biscotti
+    </a>
+  </section>
+
+  {/* Da qui la pagina è la casa: tetto, parete con le finestre, porta */}
+  <div class="casa relative">
+    <div
+      class="bagliore absolute inset-x-0 -top-40 h-[34rem]"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="parete pan-di-zenzero absolute inset-0"
+      aria-hidden="true"
+    ></div>
+    <Roof />
+
+    <section
+      id="biscotti"
+      class="relative mx-auto -mt-[9vw] max-w-5xl scroll-mt-6 md:scroll-mt-36 px-3 md:-mt-[calc(20.5vw-90px)] md:px-6"
+      aria-labelledby="biscotti-titolo"
+    >
+      <h2
+        id="biscotti-titolo"
+        class="text-shadow-biscotto text-center text-3xl leading-tight sm:text-4xl md:text-5xl"
+      >
+        I nostri biscotti
+      </h2>
+      <ul class="mt-4 grid grid-cols-2 gap-x-1 gap-y-7 md:mt-8 md:grid-cols-3 md:gap-x-8 md:gap-y-14">
+        {cookies.map((cookie, index) => (
+          <li>
+            <ProductWindow {...cookie} eager={index < 3} />
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section
+      class="relative mx-auto grid max-w-5xl items-center gap-x-16 px-5 pt-20 md:grid-cols-[1fr_22rem] md:px-6 md:pt-28"
+      aria-labelledby="casetta-titolo"
+    >
+      <div class="text-shadow-biscotto">
+        <h2
+          id="casetta-titolo"
+          class="text-3xl leading-tight sm:text-4xl md:text-5xl"
+        >
+          Una casetta da montare insieme
+        </h2>
+        <p class="mt-4 max-w-prose text-lg leading-relaxed md:text-xl">
+          Sei pannelli già cotti, ghiaccia reale che fa da colla e tre bustine
+          di zuccherini. Si monta in un pomeriggio, meglio se in compagnia.
+        </p>
+      </div>
+      <img
+        src={porta.src}
+        width={porta.width}
+        height={porta.height}
+        alt=""
+        loading="lazy"
+        class="mx-auto mt-6 h-auto w-64 md:mt-0 md:w-full"
+      />
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  /*
+   * La parete finisce sotto le falde del tetto. I punti seguono le
+   * proporzioni delle due immagini, quindi valgono a ogni larghezza.
+   */
+  .casa {
+    container-type: inline-size;
+  }
+
+  /* Luce calda della casa sul cielo, dietro il tetto */
+  .bagliore {
+    background: radial-gradient(
+      closest-side,
+      rgb(233 160 80 / 0.24),
+      transparent
+    );
+    pointer-events: none;
+  }
+
+  .parete {
+    --tetto: calc(100cqi * 560 / 1080);
+    clip-path: polygon(
+      0 calc(var(--tetto) * 0.82),
+      50% calc(var(--tetto) * 0.21),
+      100% calc(var(--tetto) * 0.82),
+      100% 100%,
+      0 100%
+    );
+  }
+
+  @media (min-width: 768px) {
+    .parete {
+      --tetto: calc(100cqi * 860 / 2880);
+      clip-path: polygon(
+        0 calc(var(--tetto) * 0.85),
+        50% calc(var(--tetto) * 0.17),
+        100% calc(var(--tetto) * 0.85),
+        100% 100%,
+        0 100%
+      );
+    }
+  }
+</style>
