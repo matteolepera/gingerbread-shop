@@ -1,48 +1,19 @@
 ---
-import casettaDaMontare from '../assets/biscotti/casetta-da-montare.webp';
-import fiocchi from '../assets/biscotti/fiocchi-di-neve-vegani.webp';
-import ominoClassico from '../assets/biscotti/omino-classico.webp';
-import ominoGlassato from '../assets/biscotti/omino-glassato.webp';
-import renne from '../assets/biscotti/renne-alle-nocciole.webp';
-import stelle from '../assets/biscotti/stelle-all-arancia.webp';
+import { getLiveCollection } from 'astro:content';
+
 import porta from '../assets/casa/porta.webp';
 import ProductWindow from '../components/ProductWindow.astro';
 import Roof from '../components/Roof.astro';
+import Unavailable from '../components/Unavailable.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { formatPrice } from '../lib/format';
+import { markUnavailable } from '../lib/unavailable';
 
-// Provvisorio: dalla tappa 4 nomi e foto arrivano dall'API di Laravel
-const cookies = [
-  {
-    name: 'Omino glassato',
-    image: ominoGlassato,
-    alt: 'Omino di pan di zenzero con ghiaccia bianca e sciarpa rossa',
-  },
-  {
-    name: "Stelle all'arancia",
-    image: stelle,
-    alt: "Stella di pan di zenzero con scorze d'arancia candita",
-  },
-  {
-    name: 'Fiocchi di neve vegani',
-    image: fiocchi,
-    alt: 'Fiocco di neve di pan di zenzero decorato con ghiaccia',
-  },
-  {
-    name: 'Omino classico',
-    image: ominoClassico,
-    alt: 'Omino di pan di zenzero semplice',
-  },
-  {
-    name: 'Renne alle nocciole',
-    image: renne,
-    alt: 'Renna di pan di zenzero con corna al cioccolato',
-  },
-  {
-    name: 'Casetta da montare',
-    image: casettaDaMontare,
-    alt: 'Casetta di pan di zenzero con il tetto glassato',
-  },
-];
+// Generata a ogni visita: nomi e prezzi sono sempre quelli del database
+export const prerender = false;
+
+const { entries: cookies = [], error } = await getLiveCollection('products');
+if (error) markUnavailable(Astro.response, error);
 ---
 
 <BaseLayout
@@ -56,7 +27,7 @@ const cookies = [
     <p class="mt-4 max-w-md text-lg leading-snug text-balance md:text-xl">
       Speziati, croccanti e decorati con la ghiaccia.
     </p>
-    <a href="#biscotti" class="btn mt-6">
+    <a href="/biscotti" class="btn mt-6">
       Scegli i biscotti
     </a>
   </section>
@@ -84,13 +55,28 @@ const cookies = [
       >
         I nostri biscotti
       </h2>
-      <ul class="mt-4 grid grid-cols-2 gap-x-1 gap-y-7 md:mt-8 md:grid-cols-3 md:gap-x-8 md:gap-y-14">
-        {cookies.map((cookie, index) => (
-          <li>
-            <ProductWindow {...cookie} eager={index < 3} />
-          </li>
-        ))}
-      </ul>
+      {error ? (
+        <Unavailable />
+      ) : (
+        <ul class="mt-4 grid grid-cols-2 gap-x-1 gap-y-7 md:mt-8 md:grid-cols-3 md:gap-x-8 md:gap-y-14">
+          {cookies.slice(0, 6).map(({ id, data }, index) => (
+            <li class="group text-shadow-biscotto relative text-center">
+              <ProductWindow product={data} eager={index < 3} />
+              <h3 class="px-1 text-lg leading-tight sm:text-2xl">
+                <a
+                  href={`/biscotti/${id}`}
+                  class="decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
+                >
+                  {data.name}
+                </a>
+              </h3>
+              <p class="mt-1 text-lg font-semibold">
+                {formatPrice(data.price_cents, data.currency)}
+              </p>
+            </li>
+          ))}
+        </ul>
+      )}
     </section>
 
     <section

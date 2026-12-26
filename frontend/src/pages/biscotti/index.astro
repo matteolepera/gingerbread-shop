@@ -1,0 +1,65 @@
+---
+import { getLiveCollection } from 'astro:content';
+
+import Availability from '../../components/Availability.astro';
+import ProductWindow from '../../components/ProductWindow.astro';
+import Unavailable from '../../components/Unavailable.astro';
+import Wall from '../../components/Wall.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatPrice } from '../../lib/format';
+import { markUnavailable } from '../../lib/unavailable';
+
+export const prerender = false;
+
+const { entries: cookies = [], error } = await getLiveCollection('products');
+if (error) markUnavailable(Astro.response, error);
+---
+
+<BaseLayout
+  title="Tutti i biscotti di pan di zenzero"
+  description="Scegli tra omini, stelle, renne, fiocchi di neve vegani e casette da montare: prezzi, peso e ingredienti di tutti i biscotti Gingershop."
+>
+  <Wall>
+    {error ? (
+      <Unavailable as="h1" />
+    ) : (
+      <div class="text-shadow-biscotto mx-auto max-w-6xl px-3 pt-4 md:px-6 md:pt-14">
+        <h1 class="px-2 text-4xl leading-tight md:text-6xl">
+          Tutti i biscotti
+        </h1>
+        {cookies.length === 0 && (
+          <p class="mt-4 px-2 text-lg">
+            Il forno è vuoto: torna presto a trovarci.
+          </p>
+        )}
+        <ul class="mt-4 grid gap-x-10 gap-y-8 md:mt-10 lg:grid-cols-2 lg:gap-y-14">
+          {cookies.map(({ id, data }, index) => (
+            <li class="group relative grid grid-cols-[42%_1fr] items-center gap-x-3 sm:grid-cols-[14rem_1fr] sm:gap-x-6">
+              <ProductWindow product={data} eager={index < 3} />
+              <div>
+                <h2 class="text-xl leading-tight sm:text-3xl">
+                  <a
+                    href={`/biscotti/${id}`}
+                    class="decoration-2 underline-offset-4 group-hover:underline after:absolute after:inset-0"
+                  >
+                    {data.name}
+                  </a>
+                </h2>
+                <p class="mt-1.5 leading-snug sm:mt-2 sm:text-lg">
+                  {data.summary}
+                </p>
+                <p class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 sm:mt-3">
+                  <span class="text-xl font-bold">
+                    {formatPrice(data.price_cents, data.currency)}
+                  </span>
+                  <span>{data.weight_grams} g</span>
+                  {!data.in_stock && <Availability inStock={false} />}
+                </p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    )}
+  </Wall>
+</BaseLayout>

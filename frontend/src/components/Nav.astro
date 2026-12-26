@@ -20,7 +20,7 @@ const links: NavLink[] = [
   },
   {
     label: 'Biscotti',
-    href: '/#biscotti',
+    href: '/biscotti',
     icon: 'M12 3a9 9 0 1 0 9 9 4 4 0 0 1-4.5-4A4.2 4.2 0 0 1 12 3ZM8.5 9.5h.01M8 14.5h.01M12.5 12.5h.01M14.5 16.5h.01',
   },
   {
@@ -36,6 +36,14 @@ const links: NavLink[] = [
     icon: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4.5 20.5c.6-3.6 3.6-5.5 7.5-5.5s6.9 1.9 7.5 5.5',
   },
 ];
+
+const path = Astro.url.pathname.replace(/\/$/, '') || '/';
+
+/** "page" sulla pagina stessa, "true" su quelle al suo interno */
+function currentFor(href: string) {
+  if (path === href) return 'page';
+  return path.startsWith(`${href}/`) ? 'true' : undefined;
+}
 ---
 
 <nav
@@ -47,12 +55,12 @@ const links: NavLink[] = [
       <li class:list={{ 'md:ml-auto': tool && !links[index - 1]?.tool }}>
         <a
           href={href}
-          aria-current={Astro.url.pathname === href ? 'page' : undefined}
-          class="group text-shadow-biscotto flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl text-[13px] font-semibold md:aria-[current=page]:goccia md:min-h-10 md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base md:decoration-2 md:underline-offset-6 md:hover:underline md:aria-[current=page]:no-underline md:aria-[current=page]:text-shadow-none"
+          aria-current={currentFor(href)}
+          class="group text-shadow-biscotto flex min-h-13 flex-col items-center justify-center gap-0.5 rounded-xl text-[13px] font-semibold md:aria-[current]:goccia md:min-h-10 md:flex-row md:gap-2 md:rounded-full md:px-4 md:text-base md:decoration-2 md:underline-offset-6 md:hover:underline md:aria-[current]:no-underline md:aria-[current]:text-shadow-none"
         >
           <span
             class:list={[
-              'max-md:group-aria-[current=page]:goccia flex h-8 w-14 items-center justify-center rounded-full md:size-6',
+              'max-md:group-aria-[current]:goccia flex h-8 w-14 items-center justify-center rounded-full md:size-6',
               { 'md:hidden': !tool },
             ]}
           >
