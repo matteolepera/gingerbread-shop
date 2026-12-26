@@ -1,0 +1,13 @@
+---
+interface Props {
+  inStock: boolean;
+}
+
+const { inStock } = Astro.props;
+---
+
+<span
+  class:list={{ 'rounded-full bg-cacao px-3 py-1 text-shadow-none': !inStock }}
+>
+  {inStock ? 'Disponibile' : 'Esaurito'}
+</span>

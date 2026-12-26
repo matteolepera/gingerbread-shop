@@ -1,0 +1,30 @@
+---
+/* La parete delle pagine interne, sotto una gronda innevata */
+---
+
+<div class="gronda relative z-10" aria-hidden="true"></div>
+<div class="parete pan-di-zenzero min-h-[70dvh] pb-32 md:pb-48">
+  <slot />
+</div>
+
+<style>
+  .gronda {
+    --altezza: 76px;
+    height: var(--altezza);
+    background: url('../assets/casa/gronda.webp') 50% 0 / auto 100% repeat-x;
+  }
+
+  /* La parete parte da metà gronda, dietro l'asse di biscotto */
+  .parete {
+    --altezza: 76px;
+    margin-top: calc(var(--altezza) / -2);
+    padding-top: calc(var(--altezza) / 2);
+  }
+
+  @media (min-width: 768px) {
+    .gronda,
+    .parete {
+      --altezza: 115px;
+    }
+  }
+</style>
