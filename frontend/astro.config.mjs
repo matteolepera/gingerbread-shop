@@ -1,5 +1,5 @@
 // @ts-check
-import { defineConfig, fontProviders } from 'astro/config';
+import { defineConfig, envField, fontProviders } from 'astro/config';
 
 import node from '@astrojs/node';
 import react from '@astrojs/react';
@@ -12,6 +12,18 @@ export default defineConfig({
 
   // Genera a ogni visita le pagine con `prerender = false`; le altre in build
   adapter: node({ mode: 'standalone' }),
+
+  env: {
+    schema: {
+      // "secret": letta dal server all'avvio, mai inserita nel codice del browser
+      API_URL: envField.string({
+        context: 'server',
+        access: 'secret',
+        url: true,
+        default: 'http://localhost:8000',
+      }),
+    },
+  },
 
   // Scaricati in build e serviti dal nostro sito, senza richieste a terzi
   fonts: [
