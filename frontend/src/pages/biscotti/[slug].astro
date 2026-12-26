@@ -1,0 +1,94 @@
+---
+import { getLiveEntry } from 'astro:content';
+import { LiveEntryNotFoundError } from 'astro/content/runtime';
+
+import Availability from '../../components/Availability.astro';
+import ProductWindow from '../../components/ProductWindow.astro';
+import Unavailable from '../../components/Unavailable.astro';
+import Wall from '../../components/Wall.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatPrice } from '../../lib/format';
+import { markUnavailable } from '../../lib/unavailable';
+
+export const prerender = false;
+
+const { entry, error } = await getLiveEntry('products', Astro.params.slug!);
+
+// Una risposta 404 senza contenuto: Astro ci mette la pagina 404.astro
+if (error instanceof LiveEntryNotFoundError) {
+  return new Response(null, { status: 404 });
+}
+if (error) markUnavailable(Astro.response, error);
+
+const cookie = entry?.data;
+---
+
+<BaseLayout
+  title={cookie?.name ?? 'Pagina non disponibile'}
+  description={
+    cookie?.summary ?? 'Questa pagina non è disponibile in questo momento.'
+  }
+>
+  <Wall>
+    {!cookie ? (
+      <Unavailable as="h1" />
+    ) : (
+      <div class="text-shadow-biscotto mx-auto max-w-5xl px-5 pt-1 md:px-6 md:pt-12">
+        <nav aria-label="Percorso">
+          <ol class="flex flex-wrap gap-x-2">
+            <li>
+              <a
+                href="/biscotti"
+                class="inline-flex min-h-11 items-center underline underline-offset-4"
+              >
+                Biscotti
+              </a>
+            </li>
+            <li class="flex min-h-11 items-center gap-x-2">
+              <span aria-hidden="true">/</span>
+              <span aria-current="page">{cookie.name}</span>
+            </li>
+          </ol>
+        </nav>
+
+        <div class="grid items-start gap-x-14 md:mt-4 md:grid-cols-[5fr_6fr]">
+          <div class="mx-auto w-full max-w-60 md:max-w-none">
+            <ProductWindow product={cookie} eager />
+          </div>
+
+          <div class="mt-1 md:mt-10">
+            <h1 class="text-4xl leading-tight md:text-6xl">{cookie.name}</h1>
+            <p class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-lg">
+              <span class="text-3xl font-bold">
+                {formatPrice(cookie.price_cents, cookie.currency)}
+              </span>
+              <span>{cookie.weight_grams} g</span>
+              <Availability inStock={cookie.in_stock} />
+            </p>
+            <p class="mt-5 max-w-prose text-lg leading-relaxed md:text-xl md:leading-relaxed">
+              {cookie.description}
+            </p>
+          </div>
+        </div>
+
+        {/* Etichetta: una colata di ghiaccia, leggibile come su una scatola */}
+        <section
+          class="ghiaccia mt-10 px-6 py-7 text-cacao text-shadow-none md:mt-14 md:px-10 md:py-9"
+          aria-labelledby="ingredienti"
+        >
+          <h2 id="ingredienti" class="text-2xl md:text-3xl">
+            Ingredienti
+          </h2>
+          <p class="mt-2 max-w-prose text-lg leading-relaxed">
+            {cookie.ingredients}.
+          </p>
+          {cookie.allergens.length > 0 && (
+            <p class="mt-4 text-lg">
+              Contiene: <strong>{cookie.allergens.join(', ')}</strong>
+            </p>
+          )}
+        </section>
+      </div>
+    )}
+  </Wall>
+</BaseLayout>
